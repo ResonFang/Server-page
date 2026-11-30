@@ -34,7 +34,7 @@ def get_session_id(request: Request, response: Response) -> str:
             sid,
             httponly=True,
             samesite="lax",
-            secure=True,  # 生产环境下才用 HTTPS 才能传 cookie
+            secure=False,  # 生产环境下才用 HTTPS 才能传 cookie
             max_age=60 * 60 * 24 * 30,  # 记 30 天
         )
     return sid
