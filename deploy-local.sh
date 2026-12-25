@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-server="hk"
+server="hkproxy"
 
 cd ~/Documents/Server-page
 
