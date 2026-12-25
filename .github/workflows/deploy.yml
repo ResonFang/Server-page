@@ -45,9 +45,16 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ecdsa
           printf '%s %s\n' "$DEPLOY_HOST" "$SSH_HOST_KEY" > ~/.ssh/known_hosts
           printf '%s\n' 'BatchMode yes' 'StrictHostKeyChecking yes' > ~/.ssh/config
-
       - name: 上传前端构建产物
         env:
-          server: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
-        run: rsync -avz --delete out/ "$server:zero-to-tech/out/"
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+        run: |
+          : "${DEPLOY_HOST:?DEPLOY_HOST 未配置}"
+          : "${DEPLOY_USER:?DEPLOY_USER 未配置}"
+          : "${DEPLOY_PORT:?DEPLOY_PORT 未配置}"
 
+          rsync -avz \
+            -e "ssh -p $DEPLOY_PORT -i ~/.ssh/id_ed25519" \
+            out/ "$DEPLOY_USER@$DEPLOY_HOST:Server-page/out/"
