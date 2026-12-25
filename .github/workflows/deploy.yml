@@ -32,3 +32,4 @@ jobs:
           test -s out/index.html
           test -s out/text-lab.html
           ls -lh out/index.html out/text-lab.html
+
