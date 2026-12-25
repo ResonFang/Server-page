@@ -1,3 +1,4 @@
+
 name: 发布文字实验室
 
 on:
@@ -33,18 +34,19 @@ jobs:
           test -s out/text-lab.html
           ls -lh out/index.html out/text-lab.html
 
-
       - name: 准备 SSH 连接
         env:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
           SSH_HOST_KEY: ${{ vars.SSH_HOST_KEY }}
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
         run: |
           umask 077
           mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ecdsa
-          printf '%s %s\n' "$DEPLOY_HOST" "$SSH_HOST_KEY" > ~/.ssh/known_hosts
-          printf '%s\n' 'BatchMode yes' 'StrictHostKeyChecking yes' > ~/.ssh/config
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '[%s]:%s %s\n' "$DEPLOY_HOST" "$DEPLOY_PORT" "$SSH_HOST_KEY" > ~/.ssh/known_hosts
+          printf '%s\n' 'BatchMode yes' 'StrictHostKeyChecking yes' 'IdentitiesOnly yes' > ~/.ssh/config
+
       - name: 上传前端构建产物
         env:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
@@ -57,4 +59,4 @@ jobs:
 
           rsync -avz \
             -e "ssh -p $DEPLOY_PORT -i ~/.ssh/id_ed25519" \
-            out/ "$DEPLOY_USER@$DEPLOY_HOST:Server-page/out/"
+            out/ "$DEPLOY_USER@$DEPLOY_HOST:/var/www/zero-to-tech/"
